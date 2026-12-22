@@ -296,7 +296,7 @@ public final class LinuxBackend implements Backend {
         }
         StringBuilder cores = new StringBuilder();
         for (Map.Entry<String, Integer> e : kinds.entrySet()) {
-            cores.append(cores.length() == 0 ? "" : " + ").append(e.getValue()).append("x ").append(e.getKey());
+            cores.append(cores.length() == 0 ? "" : " + ").append(kinds.size() == 1 ? "" : e.getValue() + "x ").append(e.getKey());
         }
         c.microarchitecture = cores.length() == 0 ? null : cores.toString();
         // Names like "BCM2712" or "Snapdragon ..." live in the device tree or in the Hardware line.
@@ -412,7 +412,7 @@ public final class LinuxBackend implements Backend {
         b.systemModel = first(b.systemModel, Util.real(read(f("proc/device-tree/model"))));
         String vm = first(b.systemModel, "") + " " + first(b.systemVendor, "");
         if (hw.os.hypervisor == null && vm.matches("(?i).*(VirtualBox|VMware|KVM|QEMU|Bochs|Xen|Virtual Machine|Amazon EC2|Google Compute).*")) {
-            hw.os.hypervisor = Util.clean(vm);
+            hw.os.hypervisor = vm.contains("Microsoft") ? "Hyper-V" : Util.clean(vm);
         }
     }
 

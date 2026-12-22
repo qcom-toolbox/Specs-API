@@ -40,7 +40,8 @@ public final class Networks {
             return;
         }
         for (NetworkInterface n : Collections.list(all)) {
-            if (n.isLoopback()) {
+            // Windows also lists every filter driver stacked on an adapter, e.g. "...-QoS Packet Scheduler-0000".
+            if (n.isLoopback() || n.getDisplayName() != null && n.getDisplayName().matches(".*-\\d{4}")) {
                 continue;
             }
             Hardware.Network a = new Hardware.Network();

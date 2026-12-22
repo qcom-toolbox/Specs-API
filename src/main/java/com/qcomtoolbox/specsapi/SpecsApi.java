@@ -77,7 +77,16 @@ public final class SpecsApi {
         if (c.threads == null) {
             c.threads = Runtime.getRuntime().availableProcessors();
         }
+        if (c.microcode != null && c.microcode.matches("(?i)0x(f+|0+)")) {
+            c.microcode = null; // what virtual machines answer
+        }
         CpuNames.describe(c);
+        for (Hardware.Drive d : hw.drives) {
+            String model = (d.vendor + " " + d.model).toLowerCase(Locale.ENGLISH);
+            if ("HDD".equals(d.kind) && (model.contains("virtual") || model.contains("vbox") || model.contains("qemu"))) {
+                d.kind = null; // it claims to spin, but only on paper
+            }
+        }
         // The graphics card that does the work first: own memory before shared memory.
         Collections.sort(hw.gpus, new Comparator<Hardware.Gpu>() {
             @Override

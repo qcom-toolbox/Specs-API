@@ -5,6 +5,8 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 
 /** Turns {@link Hardware} into labelled, human-readable lines, and into text or JSON. */
@@ -238,11 +240,23 @@ public final class Report {
         String[] titles = {"Internal devices", "USB devices", "Audio devices"};
         for (int i = 0; i < buses.length; i++) {
             Section s = new Section("device", titles[i]);
+            // Real devices first, plumbing such as bridges last, and identical ones on a single line.
+            Map<String, Integer> plumbing = new LinkedHashMap<String, Integer>();
+            Map<String, Integer> shown = new LinkedHashMap<String, Integer>();
             for (Hardware.Device d : hw.devices) {
                 if (d.bus.equals(buses[i])) {
-                    s.add(d.name == null ? "Unnamed device" : d.name, d.link != null ? pair(d.category, "\u00B7 " + d.link)
+                    String line = (d.name == null ? "Unnamed device" : d.name) + '\t' + (d.link != null
+                            ? pair(d.category, "\u00B7 " + d.link)
                             : d.category != null ? d.category : d.vendor != null ? d.vendor : "Connected");
+                    Map<String, Integer> to = "System".equals(d.category) ? plumbing : shown;
+                    Integer n = to.get(line);
+                    to.put(line, n == null ? 1 : n + 1);
                 }
+            }
+            shown.putAll(plumbing);
+            for (Map.Entry<String, Integer> e : shown.entrySet()) {
+                String[] line = e.getKey().split("\t", 2);
+                s.add(line[0], (e.getValue() == 1 ? "" : e.getValue() + " \u00D7 ") + line[1]);
             }
             out.add(s);
         }
