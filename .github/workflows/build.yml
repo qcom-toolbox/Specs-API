@@ -1,0 +1,75 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and test
+        run: mvn -B -q package
+      - name: Report
+        run: java -Dfile.encoding=UTF-8 "-Dspecsapi.debug=true" "-Dspecsapi.timing=true" -jar target/specs-api-3.0.0-all.jar
+      - name: Report without native calls
+        run: java -Dfile.encoding=UTF-8 "-Dspecsapi.native=false" "-Dspecsapi.debug=true" -jar target/specs-api-3.0.0-all.jar
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: specs-api
+          path: target/specs-api*.jar
+
+  old-java:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['6', '7', '8']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: specs-api
+      - run: java -version && java -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar
+
+  freebsd:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['13.5', '14.3']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: specs-api
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          usesh: true
+          prepare: pkg install -y openjdk17
+          run: |
+            java -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.0.0-all.jar
+            java -Dspecsapi.native=false -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar
