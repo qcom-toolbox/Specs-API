@@ -1,147 +1,114 @@
-[![Java](https://img.shields.io/badge/Java-17%2F21-blue.svg?logo=java)](https://adoptium.net/) 
-[![FreeBSD](https://img.shields.io/badge/FreeBSD-supported-red.svg?logo=freebsd)](https://www.freshports.org/java/openjdk17/) 
-[![GhostBSD](https://img.shields.io/badge/GhostBSD-supported-3f5cff.svg?logo=ghost)](https://www.ghostbsd.org/) 
-[![Linux](https://img.shields.io/badge/Linux-supported-green.svg?logo=linux)](https://openjdk.java.net/) 
-[![macOS](https://img.shields.io/badge/macOS-supported-lightgrey.svg?logo=apple)](https://adoptium.net/) 
-[![Windows](https://img.shields.io/badge/Windows-supported-blue.svg?logo=windows)](https://adoptium.net/) 
-[![Arch Linux](https://img.shields.io/badge/Arch-Linux-blue.svg?logo=arch-linux)](https://archlinux.org/packages/?q=openjdk) 
-[![Debian](https://img.shields.io/badge/Debian-supported-a80030.svg?logo=debian)](https://packages.debian.org/search?keywords=openjdk) 
-[![Fedora](https://img.shields.io/badge/Fedora-supported-294172.svg?logo=fedora)](https://src.fedoraproject.org/rpms/java-17-openjdk) 
-[![Gentoo](https://img.shields.io/badge/Gentoo-supported-54487a.svg?logo=gentoo)](https://packages.gentoo.org/packages/dev-java/openjdk)
-
----
-
 # Specs API
 
-A Java API that displays detailed information about your PC's hardware.
+A Java library that tells you what a computer is made of and what it is doing right now, on Windows, Linux, macOS and
+FreeBSD. It powers [Specs](https://github.com/qcom-toolbox/Specs).
 
----
+It talks to the operating system itself. Its only dependency is [JNA](https://github.com/java-native-access/jna), and
+where even that cannot load, it falls back to what the system's own tools report.
 
-## Features
+## Use it
 
-- **CPU Details:** View processor model, physical and logical core count.  
-- **GPU Information:** See graphics processor name and VRAM capacity.  
-- **RAM Usage:** Shows total, used, and free memory (excluding cached files).  
-- **Operating System:** Displays OS name and version.
+```java
+import com.qcomtoolbox.specsapi.*;
 
----
+Hardware pc = SpecsApi.hardware();      // read once, then remembered
+System.out.println(pc.cpu.name + ", " + pc.cpu.cores + " cores");
+for (Hardware.Gpu gpu : pc.gpus) {
+    System.out.println(gpu.name + ", " + Report.bytes(gpu.vramBytes));
+}
 
-## Minimum Requirements
+SpecsApi.live();                        // loads are measured between two calls
+Thread.sleep(1000);
+Live now = SpecsApi.live();
+System.out.println("CPU " + now.cpuLoad + " %");
+for (Sensor s : now.sensors) {
+    System.out.println(s);
+}
+```
 
-- 🖥️ **OS:** Windows 7 or later / Linux Kernel 4.4 or later / macOS 10.11 or later / FreeBSD 12+  
-- ⚙️ **CPU:** 64-bit processor  
-- 💾 **RAM:** 512 MB  
-- 💿 **Storage:** 512 MB free space  
-- ☕ **Java:** JDK 17 or later
+- A field that is `null` was not reported by that computer. The library never fills gaps with guesses.
+- Sizes are in bytes and frequencies in hertz. `Report` turns them into readable text.
+- Both calls wait for the hardware, so keep them off your user-interface thread.
+- `SpecsApi.rescan()` looks again after something was plugged in.
 
----
-
-## Project Status
-
-### Legend
-- ✅ Yes  
-- ❌ No  
-- ⚠️ Partial or Special Case  
-- 🟧 Not Available / Unknown
-
-| OS           | Launch | OS | CPU | RAM | GPU |
-|--------------|--------|----|-----|-----|-----|
-| Windows      | ✅      | ✅  | ✅   | ✅   | ✅   |
-| Arch Linux   | ✅      | ✅  | ✅   | ✅   | ✅   |
-| Ubuntu       | ✅      | ✅  | ✅   | ✅   | ✅   |
-| Debian       | ✅      | ✅  | ✅   | ✅   | ✅   |
-| Fedora       | ✅      | ✅  | ✅   | ✅   | ✅   |
-| Gentoo Linux | ✅      | ✅  | ✅   | ✅   | ✅   |
-| macOS        | ✅      | ✅  | ✅   | ✅   | ✅   |
-| BSD          | ✅      | ✅  | ✅   | ✅   | ⚠️   |
-
----
-
-## Usage
-
-You can access all system information through static methods of the `Specs` class:
-
-| Information retrieved                      | Call                               |
-|--------------------------------------------|------------------------------------|
-| Get operating system name                  | `Specs.getOperatingSystemName()`   |
-| Get operating system version               | `Specs.getOperatingSystemVersion()`|
-| Get CPU name                               | `Specs.getCpuName()`               |
-| Get number of physical CPU cores           | `Specs.getCpuCores()`              |
-| Get number of CPU threads                  | `Specs.getCpuThreads()`            |
-| Get GPU name                               | `Specs.getGpuName()`               |
-| Get GPU VRAM                               | `Specs.getGpuVram()`               |
-| Get total RAM size                         | `Specs.getRamSize()`               |
-| Get used RAM                               | `Specs.getRamUsed()`               |
-| Get free RAM                               | `Specs.getRamFree()`               |
-
-Each method returns a value you can print, store, or use in your application.
-
----
-# dependency :
-
-## libjpeg turbo 8 :
-
-This is a dependency that may be necessary to install the .deb file on certain Linux distributions based on Debian.
-
-### Debian :
+Or run it from a terminal:
 
 ```bash
-wget http://mirrors.kernel.org/ubuntu/pool/main/libj/libjpeg-turbo/libjpeg-turbo8_2.1.2-0ubuntu1_amd64.deb  
-sudo apt install ./libjpeg-turbo8_2.1.2-0ubuntu1_amd64.deb
+java -jar specs-api-3.0.0-all.jar            # readable report
+java -jar specs-api-3.0.0-all.jar --json     # for other programs
+java -jar specs-api-3.0.0-all.jar --private  # include serial numbers and network addresses
 ```
 
-## glxinfo :  
+Reports leave out serial numbers, network addresses and the computer's name unless you add `--private`.
 
-- GLXINFO has been replaced with OSHI GLXINFO is now optional.  
+## What it reads
 
-- To enable GPU and VRAM information retrieval on Linux, this program requires `glxinfo`. Below are the instructions for installing `glxinfo` on Debian, Ubuntu, Fedora, Arch Linux, and Gentoo.  
+| | Facts | Live |
+|---|---|---|
+| **System** | name, version, build, kernel, desktop, Secure Boot, TPM, virtual machine | uptime, programs, threads |
+| **Motherboard** | maker, model, BIOS, slots | |
+| **Processor** | name, design, socket, cores, threads, clocks, every cache, instructions, microcode | load and clock per thread, temperature, power |
+| **Memory** | each module: size, type, speed, voltage, ranks, maker, part number | used, available, cached, swap |
+| **Graphics** | name, design, memory, driver, video BIOS, PCIe link, power limit | load, temperature, power, clocks, fan, memory |
+| **Storage** | model, kind, firmware, health, hours, data written, volumes | read, write, temperature |
+| **Network** | adapter, kind, speed, addresses | received, sent |
+| **Displays** | model, resolution, refresh rate, size, year | |
+| **Battery** | health, capacity, chemistry, cycles | charge, power, time left |
+| **Devices** | PCI, USB and audio | |
 
-### Debian / Ubuntu :
-On Debian or Ubuntu, `glxinfo` is part of the `mesa-utils` package :
+How much of this you get depends on the system and its age.
+
+## Where it runs
+
+The code is compiled for Java 6, so it follows Java as far back as Java goes on each system.
+
+| System | Meant to work from | Tested on real systems |
+|---|---|---|
+| Windows | Windows 2000 | Windows 11 and Windows Server 2025 |
+| macOS | Mac OS X 10.7 | macOS 15 (Intel) and macOS 26 (Apple silicon) |
+| Linux | kernel 2.4 | Ubuntu 24.04 (ARM) and 26.04 (x64) |
+| FreeBSD | any version that runs Java 6 | FreeBSD 13.5 and 14.3 |
+| Java | Java 6 | Java 6, 7, 8, 17 and 21 |
+
+The oldest systems have not been tested on real machines. **If you have one, please open an issue with the report it
+prints.** What to expect there:
+
+- **Windows 2000 and XP:** JNA cannot load, so everything comes from WMI. You get fewer details and a first read that
+  can take 10 to 20 seconds. This path is tested, but on newer Windows with native calls switched off (`-Dspecsapi.native=false`).
+- **Old Linux and FreeBSD:** the older the kernel, the fewer sensors it offers.
+
+## What it cannot read
+
+HWiNFO installs its own kernel driver. This library does not, so a few readings stay out of reach:
+
+- **Fan speeds, motherboard voltages and per-core temperatures on Windows.** Windows only gives these to drivers. If
+  HWiNFO is running with *Shared Memory Support* on, the library picks up its sensors too.
+- **Memory timings.** They are stored on the modules, behind the same kind of driver.
+- **Memory modules on Linux and FreeBSD** need root. Everything else works as a normal user.
+
+## Build it
+
 ```bash
-sudo apt-get update
-sudo apt-get install mesa-utils
+mvn package
 ```
-### Fedora :
-On Fedora, you can install glxinfo with the mesa-demos package :
-```bash
-sudo dnf install mesa-demos
-```
-### Arch Linux :
-On Arch Linux, glxinfo is provided by the mesa-demos package :
-```bash
-sudo pacman -S mesa-demos
-```
-### Gentoo :
-On Gentoo, you can install glxinfo by emerging the mesa-progs package :
-```
-sudo emerge --ask mesa-progs -av
-```
-### Verifying the Installation :
-To confirm that glxinfo is installed correctly, run :
-```bash
-glxinfo | grep "OpenGL version"
-```
-If glxinfo returns OpenGL version information, the installation was successful.
 
-MIT License
+This makes `target/specs-api.jar` (add JNA yourself) and `target/specs-api-3.0.0-all.jar` (everything included).
+You need JDK 17 or newer to build, not to run.
 
-Copyright (c) 2025 Enzo Quirici
+Something looks wrong? `-Dspecsapi.debug=true` prints what failed.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## Coming from the OSHI version
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Version 3 is a rewrite without OSHI. The static `Specs` methods are gone:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+| Before | Now |
+|---|---|
+| `Specs.getOperatingSystemName()` | `SpecsApi.hardware().os.name` |
+| `Specs.getCpuName()`, `getCpuCores()`, `getCpuThreads()` | `SpecsApi.hardware().cpu.name`, `.cores`, `.threads` |
+| `Specs.getGpuName()`, `getGpuVram()` | `SpecsApi.hardware().gpus.get(0).name`, `.vramBytes` |
+| `Specs.getRamSize()` | `SpecsApi.hardware().memory.totalBytes` |
+| `Specs.getRamUsed()`, `getRamFree()` | `SpecsApi.live().memoryUsed`, `.memoryAvailable` |
+
+## Licence
+
+MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

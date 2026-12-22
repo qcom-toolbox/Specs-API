@@ -256,7 +256,7 @@ public final class Report {
             shown.putAll(plumbing);
             for (Map.Entry<String, Integer> e : shown.entrySet()) {
                 String[] line = e.getKey().split("\t", 2);
-                s.add(line[0], (e.getValue() == 1 ? "" : e.getValue() + " \u00D7 ") + line[1]);
+                s.add((e.getValue() == 1 ? "" : e.getValue() + " \u00D7 ") + line[0], line[1]);
             }
             out.add(s);
         }

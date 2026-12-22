@@ -268,7 +268,7 @@ public final class MacBackend implements Backend {
                 continue; // empty slot
             }
             Hardware.Module x = new Hardware.Module();
-            x.slot = text(s, "_name");
+            x.slot = "Location".equals(text(s, "_name")) ? null : text(s, "_name"); // what virtual Macs answer
             x.bytes = bytes(size);
             x.type = Util.real(text(s, "dimm_type"));
             x.configuredMts = Util.parseInt(text(s, "dimm_speed"));
