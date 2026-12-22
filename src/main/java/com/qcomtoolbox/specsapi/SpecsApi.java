@@ -80,6 +80,9 @@ public final class SpecsApi {
         if (c.microcode != null && c.microcode.matches("(?i)0x(f+|0+)")) {
             c.microcode = null; // what virtual machines answer
         }
+        if (c.maxHz != null && c.baseHz != null && c.maxHz < c.baseHz) {
+            c.maxHz = null; // virtual machines make this one up
+        }
         CpuNames.describe(c);
         java.util.List<Hardware.Module> modules = hw.memory.modules;
         int half = modules.size() / 2;
