@@ -1,5 +1,6 @@
 package com.qcomtoolbox.specsapi;
 
+import com.qcomtoolbox.specsapi.internal.MemoryFacts;
 import com.qcomtoolbox.specsapi.internal.Backend;
 import com.qcomtoolbox.specsapi.internal.CpuNames;
 import com.qcomtoolbox.specsapi.internal.Util;
@@ -66,6 +67,7 @@ public final class SpecsApi {
         Hardware hw = new Hardware();
         try {
             backend().inventory(hw);
+            MemoryFacts.complete(hw);
         } catch (Throwable t) {
             Util.debug("inventory", t);
         }

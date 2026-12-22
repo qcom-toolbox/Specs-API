@@ -91,6 +91,7 @@ public final class Smbios {
     /** Fills in whatever the table knows. Values already set by the operating system win. */
     public static void apply(byte[] table, Hardware hw) {
         int slots = 0;
+        int sockets = 0;
         for (Entry e : split(table)) {
             Hardware.Board b = hw.board;
             switch (e.type) {
@@ -112,6 +113,7 @@ public final class Smbios {
                     b.chassis = first(b.chassis, chassis(e.u8(5) & 0x7F));
                     break;
                 case 4:
+                    sockets++;
                     cpu(e, hw.cpu);
                     break;
                 case 9:
@@ -130,6 +132,9 @@ public final class Smbios {
         }
         if (hw.cpu.caches.isEmpty()) {
             caches(split(table), hw.cpu);
+        }
+        if (sockets > 0) {
+            hw.cpu.sockets = sockets;
         }
         if (slots > 0) {
             hw.memory.slots = slots;

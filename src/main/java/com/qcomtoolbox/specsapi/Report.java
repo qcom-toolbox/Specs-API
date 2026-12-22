@@ -163,6 +163,7 @@ public final class Report {
         out.add(new Section("cpu", "Processor").add("Name", c.name).add("Maker", c.vendor).add("Design", c.microarchitecture)
                 .add("Architecture", c.architecture).add("Socket", c.socket)
                 .add("Processors", c.packages != null && c.packages > 1 ? c.packages : null)
+                .add("Processor sockets", c.sockets != null && c.sockets > 1 ? c.sockets : null)
                 .add("Cores", c.cores == null ? null : c.performanceCores == null ? c.cores.toString()
                         : c.cores + " (" + c.performanceCores + " performance + " + c.efficiencyCores + " efficiency)")
                 .add("Threads", c.threads).add("Base clock", hertz(c.baseHz)).add("Maximum clock", hertz(c.maxHz))
@@ -182,6 +183,8 @@ public final class Report {
             s.add("Maker", g.vendor).add("Design", g.architecture)
                     .add("Memory", g.vramBytes == null ? null : g.sharedMemory() ? "Shared with system" : bytes(g.vramBytes))
                     .add("Can borrow", g.sharedBytes == null || g.sharedBytes == 0 ? null : bytes(g.sharedBytes) + " of system memory")
+                    .add("Memory type", pair(g.memoryMaker, g.memoryType))
+                    .add("Memory bandwidth", g.memoryBytesPerSecond == null ? null : Math.round(g.memoryBytesPerSecond / 1e9) + " GB/s")
                     .add("Memory bus", g.busWidthBits == null ? null : g.busWidthBits + "-bit").add("Shader cores", g.cores)
                     .add("Maximum core clock", hertz(g.maxCoreHz)).add("Maximum memory clock", hertz(g.maxMemoryHz))
                     .add("Power limit", g.powerLimitWatts == null ? null : number(g.powerLimitWatts, 0) + " W")
@@ -195,11 +198,14 @@ public final class Report {
         Hardware.Memory m = hw.memory;
         out.add(new Section("memory", "Memory").add("Usable", bytes(m.totalBytes))
                 .add("Slots", m.slots == null ? null : m.modules.size() + " of " + m.slots + " in use")
-                .add("Board supports up to", bytes(m.maxCapacityBytes)).add("Error correction", m.errorCorrection));
+                .add("Board supports up to", bytes(m.maxCapacityBytes)).add("Error correction", m.errorCorrection)
+                .add("Channels in use", m.channels));
         for (Hardware.Module x : m.modules) {
             out.add(new Section("memory", x.slot == null ? "Module" : pair(x.slot, x.bank)).add("Size", bytes(x.bytes))
                     .add("Type", pair(x.type, x.formFactor)).add("Running at", x.configuredMts == null ? null : x.configuredMts + " MT/s")
                     .add("Rated for", x.ratedMts == null ? null : x.ratedMts + " MT/s")
+                    .add("Rated latency", x.ratedCasLatency == null ? null
+                            : "CL" + x.ratedCasLatency + (x.latencyNs == null ? "" : " (" + number(x.latencyNs, 1) + " ns)"))
                     .add("Voltage", x.voltage == null ? null : number(x.voltage, 2) + " V").add("Ranks", x.ranks)
                     .add("Maker", x.manufacturer).add("Part number", x.partNumber).secret("Serial number", x.serial));
         }

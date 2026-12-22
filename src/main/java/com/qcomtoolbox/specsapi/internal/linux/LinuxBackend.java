@@ -514,6 +514,12 @@ public final class LinuxBackend implements Backend {
                 g.pcieMax = max;
                 g.vramBytes = first(readLong(d, "mem_info_vram_total"), "i915".equals(driver) ? Long.valueOf(0) : null);
                 g.sharedBytes = readLong(d, "mem_info_gtt_total");
+                String chips = read(d, "mem_info_vram_vendor");
+                g.memoryMaker = chips == null || chips.equals("unknown") ? null : chips.equals("hynix") ? "SK hynix"
+                        : chips.substring(0, 1).toUpperCase(Locale.ENGLISH) + chips.substring(1);
+                if (real && "amdgpu".equals(driver) && Util.nativeAvailable()) {
+                    AmdGpu.memory(d, g);
+                }
                 hw.gpus.add(g);
             }
         }

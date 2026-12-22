@@ -80,6 +80,8 @@ public final class Hardware {
         public Integer stepping;
         public String microcode;
         public Integer packages;
+        /** Places for a processor on the board, used or not. */
+        public Integer sockets;
         public Integer cores;
         public Integer threads;
         /** Both null unless the CPU mixes two kinds of core. */
@@ -128,6 +130,8 @@ public final class Hardware {
         public Integer slots;
         public Long maxCapacityBytes;
         public String errorCorrection;
+        /** Memory channels in use over all processors, where the board names them. */
+        public Integer channels;
         public final List<Module> modules = new ArrayList<Module>();
     }
 
@@ -143,6 +147,10 @@ public final class Hardware {
         /** Megatransfers per second: what the module is rated for, and what it is running at. */
         public Integer ratedMts;
         public Integer configuredMts;
+        /** The CL its maker sells it with, from the part number. The board may run it differently. */
+        public Integer ratedCasLatency;
+        /** The same in nanoseconds, only when the module runs at the speed it is sold for. */
+        public Double latencyNs;
         public Double voltage;
         public Integer ranks;
         public Integer dataWidthBits;
@@ -161,6 +169,10 @@ public final class Hardware {
         public Long sharedBytes;
         public Integer cores;
         public Integer busWidthBits;
+        /** "GDDR6", "HBM2"..., and who made the chips. */
+        public String memoryType;
+        public String memoryMaker;
+        public Long memoryBytesPerSecond;
         public Long maxCoreHz;
         public Long maxMemoryHz;
         public Double powerLimitWatts;

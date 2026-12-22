@@ -114,6 +114,14 @@ final class WindowsNative implements Backend {
                 }
                 if (nvml != null) {
                     nvml.inventory(hw);
+                    Map<Integer, String[]> memory = Nvapi.memory();
+                    for (Hardware.Gpu g : hw.gpus) {
+                        String[] m = memory.get(nvml.bus(hw, g));
+                        if (m != null) {
+                            g.memoryType = m[0];
+                            g.memoryMaker = m[1];
+                        }
+                    }
                 }
             }
         });

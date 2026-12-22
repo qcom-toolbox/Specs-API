@@ -110,6 +110,12 @@ public final class Nvml {
         return null;
     }
 
+    /** The PCI bus the card is on, or null when it is not one of NVIDIA's. */
+    public Integer bus(Hardware hw, Hardware.Gpu g) {
+        Card c = match(hw, g);
+        return c == null ? null : Integer.valueOf(c.bus);
+    }
+
     /** Adds cards the system did not list itself, which happens inside WSL and containers. */
     public void addMissing(Hardware hw) {
         if (!hw.gpus.isEmpty()) {
@@ -143,6 +149,9 @@ public final class Nvml {
             g.pcieCurrent = Util.pcie(number("nvmlDeviceGetCurrPcieLinkGeneration", c), number("nvmlDeviceGetCurrPcieLinkWidth", c));
             g.maxCoreHz = hz(number("nvmlDeviceGetMaxClockInfo", c, 0));
             g.maxMemoryHz = hz(number("nvmlDeviceGetMaxClockInfo", c, 2));
+            if (g.maxMemoryHz != null && g.busWidthBits != null) {
+                g.memoryBytesPerSecond = g.maxMemoryHz * 2 * g.busWidthBits / 8; // two transfers per clock as NVIDIA counts it
+            }
             Integer limit = number("nvmlDeviceGetEnforcedPowerLimit", c);
             g.powerLimitWatts = limit == null ? null : Double.valueOf(limit / 1000.0);
             Integer arch = number("nvmlDeviceGetArchitecture", c);
