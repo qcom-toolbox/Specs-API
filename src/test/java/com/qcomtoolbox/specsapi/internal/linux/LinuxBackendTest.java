@@ -31,6 +31,15 @@ class LinuxBackendTest {
     }
 
     @Test
+    void boardWithRockchipProcessor() throws IOException {
+        put("proc/cpuinfo", "processor\t: 0\nCPU implementer\t: 0x41\nCPU part\t: 0xd05\n\nprocessor\t: 1\nCPU implementer\t: 0x41\nCPU part\t: 0xd0b\n");
+        put("proc/device-tree/compatible", "radxa,rock-5b\0rockchip,rk3588\0");
+        Hardware hw = scan();
+        assertEquals("Rockchip RK3588", hw.cpu.name);
+        assertEquals("Rockchip", hw.cpu.vendor);
+    }
+
+    @Test
     void modernHybridLaptop() throws IOException {
         put("etc/os-release", "NAME=\"Fedora Linux\"\nVERSION=\"41 (Workstation)\"\n");
         put("proc/sys/kernel/osrelease", "6.11.4\n");

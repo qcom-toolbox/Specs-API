@@ -111,4 +111,4 @@ Version 3 is a rewrite without OSHI. The static `Specs` methods are gone:
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).
+GNU General Public License v3.0. Programs that include this library must be released under it too. See [LICENSE](LICENSE) and [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

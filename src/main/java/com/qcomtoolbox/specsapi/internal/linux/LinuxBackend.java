@@ -303,7 +303,26 @@ public final class LinuxBackend implements Backend {
         String compatible = Util.text(f("proc/device-tree/compatible"));
         String[] parts = compatible.split("\0");
         String soc = parts[parts.length - 1].contains(",") ? parts[parts.length - 1].replaceAll(".*,", "").toUpperCase() : null;
+        String maker = socMaker(parts[parts.length - 1].replaceAll(",.*", ""));
+        if (maker != null) {
+            c.vendor = maker; // whoever made the chip, rather than ARM, who designed its cores
+            soc = soc == null ? null : maker + " " + soc;
+        }
         c.name = first(c.name, first(Util.real(info.get(0).get("Hardware")), first(soc, c.microarchitecture)));
+    }
+
+    /** Chip makers by the prefix they use in the device tree. */
+    private static String socMaker(String prefix) {
+        String[] known = {"rockchip", "Rockchip", "allwinner", "Allwinner", "amlogic", "Amlogic", "brcm", "Broadcom",
+                "mediatek", "MediaTek", "qcom", "Qualcomm", "samsung", "Samsung", "hisilicon", "HiSilicon", "nvidia", "NVIDIA",
+                "marvell", "Marvell", "fsl", "NXP", "nxp", "NXP", "ti", "Texas Instruments", "sifive", "SiFive",
+                "starfive", "StarFive", "apple", "Apple", "sophgo", "Sophgo", "thead", "T-Head", "spacemit", "SpacemiT"};
+        for (int i = 0; i < known.length; i += 2) {
+            if (known[i].equals(prefix)) {
+                return known[i + 1];
+            }
+        }
+        return null;
     }
 
     private void hybrid(Hardware.Cpu c, File cpus) {
