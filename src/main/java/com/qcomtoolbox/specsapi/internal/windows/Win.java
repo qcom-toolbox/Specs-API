@@ -14,6 +14,7 @@ import com.sun.jna.win32.StdCallLibrary;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,13 +26,23 @@ final class Win {
     static final int P = Native.POINTER_SIZE;
     private static final Map<String, ?> STDCALL =
             Collections.singletonMap(Library.OPTION_CALLING_CONVENTION, StdCallLibrary.STDCALL_CONVENTION);
+    /** JNA unloads a library nobody refers to, and with it every handle it gave out, so keep them all. */
+    private static final Map<String, NativeLibrary> LOADED = new HashMap<String, NativeLibrary>();
     private static final Pointer HKLM = Pointer.createConstant(P == 8 ? 0xFFFFFFFF80000002L : 0x80000002L);
 
     private Win() {
     }
 
     static Function function(String dll, String name) {
-        return NativeLibrary.getInstance(dll, STDCALL).getFunction(name);
+        NativeLibrary library;
+        synchronized (LOADED) {
+            library = LOADED.get(dll);
+            if (library == null) {
+                library = NativeLibrary.getInstance(dll, STDCALL);
+                LOADED.put(dll, library);
+            }
+        }
+        return library.getFunction(name);
     }
 
     static int call(String dll, String name, Object... args) {

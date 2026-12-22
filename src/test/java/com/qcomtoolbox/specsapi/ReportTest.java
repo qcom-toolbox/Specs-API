@@ -45,4 +45,15 @@ class ReportTest {
         assertTrue(live.cpuLoad >= 0 && live.cpuLoad <= 100);
         assertTrue(live.memoryUsed > 0 && live.memoryUsed <= live.memoryTotal, "memory use");
     }
+
+    /** Garbage collection once unloaded the system library behind the counters, and the readings with it. */
+    @Test
+    void liveReadingsSurviveGarbageCollection() throws Exception {
+        SpecsApi.live();
+        for (int i = 0; i < 5; i++) {
+            System.gc();
+            Thread.sleep(200);
+            assertNotNull(SpecsApi.live().cpuLoad, "processor load after collection " + i);
+        }
+    }
 }

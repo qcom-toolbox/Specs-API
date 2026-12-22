@@ -55,6 +55,8 @@ final class WindowsNative implements Backend {
     private final Rates rates = new Rates();
     private Nvml nvml;
     private Pdh pdh;
+    private final Map<String, Double> lastLoad = new HashMap<String, Double>();
+    private final Map<String, Double> lastPerformance = new HashMap<String, Double>();
     private String batteryPath;
 
     // ------------------------------------------------------------------ inventory
@@ -799,6 +801,8 @@ final class WindowsNative implements Backend {
         Map<String, Double> load = threads(pdh.values(LOAD));
         Map<String, Double> performance = threads(pdh.values(PERFORMANCE));
         Map<String, Double> frequency = threads(pdh.values(FREQUENCY));
+        fillGaps(load, lastLoad);
+        fillGaps(performance, lastPerformance);
         live.threadLoads = new double[load.size()];
         double sum = 0;
         int i = 0;
@@ -880,6 +884,15 @@ final class WindowsNative implements Backend {
     }
 
     /** Keeps "group,number" instances and puts them in processor order. */
+    /** Windows now and then rejects one thread's sample; its previous one keeps the others in their places. */
+    private static void fillGaps(Map<String, Double> now, Map<String, Double> last) {
+        if (now.isEmpty()) {
+            return;
+        }
+        last.putAll(now);
+        now.putAll(last);
+    }
+
     private static Map<String, Double> threads(Map<String, Double> all) {
         Map<String, Double> out = new TreeMap<String, Double>(new java.util.Comparator<String>() {
             @Override
