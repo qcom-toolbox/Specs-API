@@ -10,8 +10,9 @@ public final class CpuNames {
     }
 
     public static void describe(Hardware.Cpu c) {
-        if (c.vendor != null) {
-            String v = c.vendor.toLowerCase();
+        // The name wins: virtual machines put their own maker in the vendor field.
+        if (c.vendor != null || c.name != null) {
+            String v = (c.name != null && c.name.matches("(?i)(amd|intel|apple)\\b.*") ? c.name : "" + c.vendor).toLowerCase();
             c.vendor = v.contains("intel") ? "Intel" : v.contains("amd") || v.contains("advanced micro") ? "AMD"
                     : v.contains("apple") ? "Apple" : v.contains("qualcomm") ? "Qualcomm" : c.vendor;
         }

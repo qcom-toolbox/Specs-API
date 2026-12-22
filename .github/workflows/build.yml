@@ -62,25 +62,22 @@ jobs:
       - shell: bash
         run: java -Dspecsapi.native=${{ matrix.native }} -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.0.0-all.jar
 
+  # setup-java starts at Java 8, so the older ones come from Azul's images.
   old-java:
     needs: package
     strategy:
       fail-fast: false
       matrix:
         java: ['6', '7', '8']
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/setup-java@v5
-        with:
-          distribution: zulu
-          java-version: ${{ matrix.java }}
       - uses: actions/download-artifact@v6
         with:
           name: specs-api
-      - shell: bash
-        run: java -version && java -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar
+      - run: |
+          docker run --rm -v "$PWD:/w" -w /w azul/zulu-openjdk:${{ matrix.java }} \
+            sh -c 'java -version && java -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar'
 
   freebsd:
     needs: package

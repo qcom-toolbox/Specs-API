@@ -154,7 +154,8 @@ public final class Smbios {
         if ((e.u8(0x18) & 0x40) == 0) {
             return; // empty socket
         }
-        c.socket = first(c.socket, e.string(4));
+        String socket = e.string(4);
+        c.socket = first(c.socket, socket == null || socket.matches("(?i)(CPU|Proc|Processor|P)[ _]?\\d*") ? null : socket);
         c.name = first(c.name, e.string(0x10));
         c.vendor = first(c.vendor, e.string(7));
         if (c.busHz == null && e.u16(0x12) > 0) {

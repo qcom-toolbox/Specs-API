@@ -251,8 +251,8 @@ public final class MacBackend implements Backend {
         if (modules.isEmpty()) {
             // Apple silicon: one block, part of the chip.
             Hardware.Module x = new Hardware.Module();
-            x.type = text(m, "dimm_type");
-            x.manufacturer = text(m, "dimm_manufacturer");
+            x.type = Util.real(text(m, "dimm_type"));
+            x.manufacturer = Util.real(text(m, "dimm_manufacturer"));
             x.bytes = hw.memory.totalBytes;
             x.formFactor = "Soldered";
             if (x.type != null) {
@@ -270,7 +270,7 @@ public final class MacBackend implements Backend {
             Hardware.Module x = new Hardware.Module();
             x.slot = text(s, "_name");
             x.bytes = bytes(size);
-            x.type = text(s, "dimm_type");
+            x.type = Util.real(text(s, "dimm_type"));
             x.configuredMts = Util.parseInt(text(s, "dimm_speed"));
             x.manufacturer = Util.real(text(s, "dimm_manufacturer"));
             x.partNumber = Util.real(text(s, "dimm_part_number"));

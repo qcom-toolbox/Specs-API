@@ -137,7 +137,7 @@ public final class BsdBackend implements Backend {
         String boot = Sysctl.text("machdep.bootmethod");
         os.firmwareMode = "BIOS".equals(boot) ? "Legacy BIOS" : boot;
         String vm = Sysctl.text("kern.vm_guest");
-        os.hypervisor = vm == null || vm.equals("none") ? null : vm;
+        os.hypervisor = vm == null || vm.equals("none") ? null : vm.equals("kvm") ? "KVM" : vm.equals("hv") ? "Hyper-V" : vm;
     }
 
     private void cpu(Hardware.Cpu c) {
@@ -152,7 +152,8 @@ public final class BsdBackend implements Backend {
         Long max = Util.parseLong(levels); // "3400/3740 2800/2800": the first is the fastest
         c.baseHz = max == null ? null : Long.valueOf(max * 1000000);
         // The boot messages keep what the processor said about itself, and anyone may read them.
-        describe(Util.text(new File("/var/run/dmesg.boot")), c);
+        String boot = Util.text(new File("/var/run/dmesg.boot"));
+        describe(boot.contains("Origin=") ? boot : Util.run("dmesg"), c);
     }
 
     static void describe(String dmesg, Hardware.Cpu c) {

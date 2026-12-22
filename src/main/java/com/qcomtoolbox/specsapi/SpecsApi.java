@@ -81,6 +81,22 @@ public final class SpecsApi {
             c.microcode = null; // what virtual machines answer
         }
         CpuNames.describe(c);
+        java.util.List<Hardware.Module> modules = hw.memory.modules;
+        int half = modules.size() / 2;
+        if (hw.memory.totalBytes != null && half > 0 && modules.size() % 2 == 0) {
+            // Hyper-V describes every module twice. Trust that only when the sizes say so too.
+            long sum = 0;
+            boolean twice = true;
+            for (int i = 0; i < modules.size(); i++) {
+                Hardware.Module m = modules.get(i);
+                Hardware.Module other = modules.get((i + half) % modules.size());
+                sum += m.bytes == null ? 0 : m.bytes;
+                twice &= m.bytes != null && m.bytes.equals(other.bytes) && String.valueOf(m.slot).equals(String.valueOf(other.slot));
+            }
+            if (twice && sum > hw.memory.totalBytes * 3 / 2) {
+                modules.subList(half, modules.size()).clear();
+            }
+        }
         for (Hardware.Drive d : hw.drives) {
             String model = (d.vendor + " " + d.model).toLowerCase(Locale.ENGLISH);
             if ("HDD".equals(d.kind) && (model.contains("virtual") || model.contains("vbox") || model.contains("qemu"))) {

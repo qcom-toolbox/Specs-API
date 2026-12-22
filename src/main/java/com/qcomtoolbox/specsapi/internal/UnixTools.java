@@ -76,7 +76,7 @@ public final class UnixTools {
             String device = line.substring(0, on);
             String at = line.substring(on + 4, paren);
             String type = line.substring(paren + 2).split("[,)]")[0];
-            boolean systemPart = at.startsWith("/System/Volumes/") && !at.equals("/System/Volumes/Data")
+            boolean systemPart = (at.startsWith("/System/") || at.startsWith("/private/")) && !at.equals("/System/Volumes/Data")
                     || at.equals("/") && mount.contains(" on /System/Volumes/Data ");
             boolean zfsPart = type.equals("zfs") && !at.equals("/") && device.indexOf('/') != device.lastIndexOf('/');
             if (!(device.startsWith("/dev/") || type.equals("zfs")) || type.equals("devfs") || systemPart || zfsPart) {

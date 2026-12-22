@@ -282,7 +282,7 @@ public final class Util {
     private static final List<String> PLACEHOLDERS = Arrays.asList(
             "to be filled by o.e.m.", "to be filled by o.e.m", "default string", "system product name",
             "system manufacturer", "system version", "system serial number", "not specified", "not available",
-            "none", "n/a", "unknown", "o.e.m.", "oem", "empty", "undefined", "no asset tag", "x.x", "0", "00000000",
+            "none", "(null)", "n/a", "unknown", "o.e.m.", "oem", "empty", "undefined", "no asset tag", "x.x", "0", "00000000",
             "chassis serial number", "base board serial number", "filled by oem", "invalid", "type1productconfigid");
 
     /** Trims and collapses spaces; blank becomes null. */
