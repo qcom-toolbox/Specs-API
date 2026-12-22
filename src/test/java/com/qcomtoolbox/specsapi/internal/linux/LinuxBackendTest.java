@@ -30,6 +30,26 @@ class LinuxBackendTest {
         return hw;
     }
 
+    private void soc(String compatible, String name, String vendor) throws IOException {
+        put("proc/device-tree/compatible", compatible.replace('|', '\0') + "\0");
+        Hardware hw = scan();
+        assertEquals(name, hw.cpu.name);
+        assertEquals(vendor, hw.cpu.vendor);
+    }
+
+    @Test
+    void systemsOnAChip() throws IOException {
+        put("proc/cpuinfo", "processor\t: 0\nCPU implementer\t: 0x41\nCPU part\t: 0xd0b\n");
+        soc("raspberrypi,5-model-b|brcm,bcm2712", "Broadcom BCM2712", "Broadcom");
+        soc("apple,j314s|apple,t6000|apple,arm-platform", "Apple M1 Pro", "Apple");
+        soc("nvidia,p3737-0000+p3701-0000|nvidia,p3701-0000|nvidia,tegra234", "NVIDIA TEGRA234", "NVIDIA");
+        soc("sprd,ums512-1h10|sprd,ums512", "Unisoc UMS512", "Unisoc");
+        soc("newcomer,board|newcomer,nc100", "Newcomer NC100", "Newcomer");
+        soc("linux,dummy-virt", "Cortex-A76", "ARM");
+        put("proc/cpuinfo", "processor\t: 0\nhart\t: 1\nisa\t: rv64imafdc\nuarch\t: sifive,u74-mc\n");
+        soc("starfive,visionfive-2-v1.3b|starfive,jh7110", "StarFive JH7110", "StarFive");
+    }
+
     @Test
     void boardWithRockchipProcessor() throws IOException {
         put("proc/cpuinfo", "processor\t: 0\nCPU implementer\t: 0x41\nCPU part\t: 0xd05\n\nprocessor\t: 1\nCPU implementer\t: 0x41\nCPU part\t: 0xd0b\n");

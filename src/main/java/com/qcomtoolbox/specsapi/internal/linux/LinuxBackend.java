@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -222,6 +223,7 @@ public final class LinuxBackend implements Backend {
         if (a.containsKey("CPU part")) {
             arm(c, info);
         }
+        soc(c, first(a.get("Hardware"), a.get("system type")));
         c.threads = info.isEmpty() ? null : Integer.valueOf(info.size());
 
         Set<String> cores = new HashSet<String>();
@@ -299,30 +301,62 @@ public final class LinuxBackend implements Backend {
             cores.append(cores.length() == 0 ? "" : " + ").append(kinds.size() == 1 ? "" : e.getValue() + "x ").append(e.getKey());
         }
         c.microarchitecture = cores.length() == 0 ? null : cores.toString();
-        // Names like "BCM2712" or "Snapdragon ..." live in the device tree or in the Hardware line.
-        String compatible = Util.text(f("proc/device-tree/compatible"));
-        String[] parts = compatible.split("\0");
-        String soc = parts[parts.length - 1].contains(",") ? parts[parts.length - 1].replaceAll(".*,", "").toUpperCase() : null;
-        String maker = socMaker(parts[parts.length - 1].replaceAll(",.*", ""));
+    }
+
+    /** Names a system on a chip, such as "Rockchip RK3588". Boards describe theirs in the device tree, PCs have none. */
+    private void soc(Hardware.Cpu c, String hardwareLine) {
+        String[] parts = Util.text(f("proc/device-tree/compatible")).split("\0");
+        String maker = null;
+        String soc = null;
+        // From the board to the chip: "radxa,rock-5b", "rockchip,rk3588".
+        for (int i = parts.length - 1; i >= 0 && soc == null; i--) {
+            String[] pair = parts[i].trim().split(",", 2);
+            if (pair.length == 2 && pair[1].matches(".*\\d.*") && !pair[0].equals("linux") && !pair[0].equals("qemu")) {
+                maker = socMaker(pair[0]);
+                soc = "apple".equals(pair[0]) ? Util.first(appleChip(pair[1]), pair[1].toUpperCase(Locale.ENGLISH))
+                        : pair[1].toUpperCase(Locale.ENGLISH);
+            }
+        }
+        if (soc == null) {
+            soc = Util.real(read(f("sys/devices/soc0/machine")));
+        }
         if (maker != null) {
             c.vendor = maker; // whoever made the chip, rather than ARM, who designed its cores
-            soc = soc == null ? null : maker + " " + soc;
+            soc = maker + " " + soc;
         }
-        c.name = first(c.name, first(Util.real(info.get(0).get("Hardware")), first(soc, c.microarchitecture)));
+        c.name = first(c.name, first(soc, first(Util.real(hardwareLine), c.microarchitecture)));
+    }
+
+    private static String appleChip(String code) {
+        String[] known = {"t8103", "M1", "t6000", "M1 Pro", "t6001", "M1 Max", "t6002", "M1 Ultra", "t8112", "M2",
+                "t6020", "M2 Pro", "t6021", "M2 Max", "t6022", "M2 Ultra", "t8122", "M3", "t6030", "M3 Pro", "t8132", "M4"};
+        for (int i = 0; i < known.length; i += 2) {
+            if (known[i].equals(code)) {
+                return known[i + 1];
+            }
+        }
+        return null;
     }
 
     /** Chip makers by the prefix they use in the device tree. */
     private static String socMaker(String prefix) {
         String[] known = {"rockchip", "Rockchip", "allwinner", "Allwinner", "amlogic", "Amlogic", "brcm", "Broadcom",
-                "mediatek", "MediaTek", "qcom", "Qualcomm", "samsung", "Samsung", "hisilicon", "HiSilicon", "nvidia", "NVIDIA",
-                "marvell", "Marvell", "fsl", "NXP", "nxp", "NXP", "ti", "Texas Instruments", "sifive", "SiFive",
-                "starfive", "StarFive", "apple", "Apple", "sophgo", "Sophgo", "thead", "T-Head", "spacemit", "SpacemiT"};
+                "mediatek", "MediaTek", "qcom", "Qualcomm", "sprd", "Unisoc", "unisoc", "Unisoc", "samsung", "Samsung",
+                "hisilicon", "HiSilicon", "nvidia", "NVIDIA", "google", "Google", "apple", "Apple", "marvell", "Marvell",
+                "cavium", "Cavium", "fsl", "NXP", "nxp", "NXP", "ti", "Texas Instruments", "st", "STMicroelectronics",
+                "renesas", "Renesas", "xlnx", "Xilinx", "altr", "Altera", "intel", "Intel", "amd", "AMD", "atmel", "Microchip",
+                "microchip", "Microchip", "socionext", "Socionext", "realtek", "Realtek", "phytium", "Phytium",
+                "actions", "Actions", "nuvoton", "Nuvoton", "aspeed", "Aspeed", "sifive", "SiFive", "starfive", "StarFive",
+                "sophgo", "Sophgo", "thead", "T-Head", "spacemit", "SpacemiT", "canaan", "Canaan", "eswin", "ESWIN",
+                "loongson", "Loongson", "ingenic", "Ingenic", "ralink", "MediaTek", "tesla", "Tesla", "ampere", "Ampere"};
         for (int i = 0; i < known.length; i += 2) {
             if (known[i].equals(prefix)) {
                 return known[i + 1];
             }
         }
-        return null;
+        // One we have not heard of still gets a name.
+        return prefix.length() <= 3 ? prefix.toUpperCase(Locale.ENGLISH)
+                : prefix.substring(0, 1).toUpperCase(Locale.ENGLISH) + prefix.substring(1);
     }
 
     private void hybrid(Hardware.Cpu c, File cpus) {
