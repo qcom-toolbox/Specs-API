@@ -60,7 +60,7 @@ jobs:
         with:
           name: specs-api
       - shell: bash
-        run: java -Dspecsapi.native=${{ matrix.native }} -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.0.0-all.jar
+        run: java -Dspecsapi.native=${{ matrix.native }} -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.1.0-all.jar
 
   # setup-java starts at Java 8, so the older ones come from Azul's images.
   old-java:
@@ -77,7 +77,7 @@ jobs:
           name: specs-api
       - run: |
           docker run --rm -v "$PWD:/w" -w /w azul/zulu-openjdk:${{ matrix.java }} \
-            sh -c 'java -version && java -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar'
+            sh -c 'java -version && java -Dspecsapi.debug=true -jar specs-api-3.1.0-all.jar'
 
   freebsd:
     needs: package
@@ -97,5 +97,5 @@ jobs:
           usesh: true
           prepare: pkg install -y openjdk17
           run: |
-            java -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.0.0-all.jar
-            java -Dspecsapi.native=false -Dspecsapi.debug=true -jar specs-api-3.0.0-all.jar
+            java -Dspecsapi.debug=true -Dspecsapi.timing=true -jar specs-api-3.1.0-all.jar
+            java -Dspecsapi.native=false -Dspecsapi.debug=true -jar specs-api-3.1.0-all.jar

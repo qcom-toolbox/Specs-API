@@ -34,9 +34,9 @@ for (Sensor s : now.sensors) {
 Or run it from a terminal:
 
 ```bash
-java -jar specs-api-3.0.0-all.jar            # readable report
-java -jar specs-api-3.0.0-all.jar --json     # for other programs
-java -jar specs-api-3.0.0-all.jar --private  # include serial numbers and network addresses
+java -jar specs-api-3.1.0-all.jar            # readable report
+java -jar specs-api-3.1.0-all.jar --json     # for other programs
+java -jar specs-api-3.1.0-all.jar --private  # include serial numbers and network addresses
 ```
 
 Reports leave out serial numbers, network addresses and the computer's name unless you add `--private`.
@@ -92,7 +92,7 @@ HWiNFO installs its own kernel driver. This library does not, so a few readings 
 mvn package
 ```
 
-This makes `target/specs-api.jar` (add JNA yourself) and `target/specs-api-3.0.0-all.jar` (everything included).
+This makes `target/specs-api.jar` (add JNA yourself) and `target/specs-api-3.1.0-all.jar` (everything included).
 You need JDK 17 or newer to build, not to run.
 
 Something looks wrong? `-Dspecsapi.debug=true` prints what failed.
